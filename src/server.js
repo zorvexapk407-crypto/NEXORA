@@ -1,0 +1,41 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import authRoutes from './routes/authRoutes.js';
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(helmet());
+app.use(cors());
+app.use(express.json({ limit: '10kb' }));
+
+app.get('/', (req, res) => {
+  res.json({
+    name: 'NEXORA',
+    slogan: 'Your Backend. Your Control.',
+    status: 'online',
+    version: '1.0.0'
+  });
+});
+
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    success: true,
+    service: 'NEXORA Backend',
+    status: 'healthy',
+    timestamp: new Date().toISOString()
+  });
+});
+
+app.use('/api/auth', authRoutes);
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log('================================');
+  console.log('       NEXORA BACKEND');
+  console.log('================================');
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Health: http://localhost:${PORT}/health`);
+  console.log(`Auth: http://localhost:${PORT}/api/auth`);
+});
