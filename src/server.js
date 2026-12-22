@@ -1,3 +1,5 @@
+import './database/schema.js';
+import { createDatabaseIndexes } from './database/indexes/indexManager.js';
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -10,6 +12,8 @@ import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+createDatabaseIndexes();
 
 app.use(helmet());
 app.use(cors());
