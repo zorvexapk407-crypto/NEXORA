@@ -9,6 +9,8 @@ import projectRoutes from './routes/projectRoutes.js';
 import collectionRoutes from './routes/collectionRoutes.js';
 import documentRoutes from './routes/documentRoutes.js';
 import securityRulesRoutes from './routes/securityRulesRoutes.js';
+import clientDocumentRoutes from './routes/clientDocumentRoutes.js';
+import clientKeyRoutes from './routes/clientKeyRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -43,6 +45,8 @@ app.use('/api/projects', projectRoutes);
 app.use('/api/projects/:projectKey/security-rules', securityRulesRoutes);
 app.use('/api/projects/:projectKey/collections', collectionRoutes);
 app.use('/api/projects/:projectKey/collections/:collectionName/documents', documentRoutes);
+app.use('/api/projects/:projectKey/client-keys', clientKeyRoutes);
+app.use('/api/client/collections/:collectionName/documents', clientDocumentRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

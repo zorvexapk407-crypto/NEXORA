@@ -66,3 +66,20 @@ console.log('NEXORA COLLECTIONS TABLE: READY');
 console.log('NEXORA DOCUMENTS TABLE: READY');
 
 console.log('NEXORA PROJECT SECURITY RULES TABLE: READY');
+
+db.run(`
+  CREATE TABLE IF NOT EXISTS project_api_keys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL UNIQUE,
+    public_key TEXT NOT NULL UNIQUE,
+    secret_key_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    revoked_at TEXT,
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+  )
+`);
+
+saveDatabase();
+
+console.log('NEXORA PROJECT API KEYS TABLE: READY');
