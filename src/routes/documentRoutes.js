@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
+import { queryDocuments } from '../controllers/documentQueryController.js';
 import {
   postDocument,
   getOneDocument,
@@ -11,6 +12,7 @@ import {
 const router = Router({ mergeParams: true });
 
 router.use(requireAuth);
+router.get('/query', queryDocuments);
 
 router.post('/', postDocument);
 router.get('/', listDocuments);
