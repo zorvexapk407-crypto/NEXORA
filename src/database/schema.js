@@ -46,9 +46,23 @@ db.run(`
   )
 `);
 
+
+db.run(`
+  CREATE TABLE IF NOT EXISTS project_security_rules (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL UNIQUE,
+    rules TEXT NOT NULL DEFAULT '{"read":false,"create":false,"update":false,"delete":false}',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+  )
+`);
+
 saveDatabase();
 
 console.log('NEXORA USERS TABLE: READY');
 console.log('NEXORA PROJECTS TABLE: READY');
 console.log('NEXORA COLLECTIONS TABLE: READY');
 console.log('NEXORA DOCUMENTS TABLE: READY');
+
+console.log('NEXORA PROJECT SECURITY RULES TABLE: READY');
