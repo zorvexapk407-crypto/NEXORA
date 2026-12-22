@@ -1,4 +1,5 @@
 import './database/schema.js';
+import './database/storage/storageSchema.js';
 import { createDatabaseIndexes } from './database/indexes/indexManager.js';
 import 'dotenv/config';
 import express from 'express';
@@ -11,6 +12,7 @@ import documentRoutes from './routes/documentRoutes.js';
 import securityRulesRoutes from './routes/securityRulesRoutes.js';
 import clientDocumentRoutes from './routes/clientDocumentRoutes.js';
 import clientKeyRoutes from './routes/clientKeyRoutes.js';
+import storageBucketRoutes from './routes/storageBucketRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -42,6 +44,7 @@ app.get('/health', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/projects/:projectKey/storage', storageBucketRoutes);
 app.use('/api/projects/:projectKey/security-rules', securityRulesRoutes);
 app.use('/api/projects/:projectKey/collections', collectionRoutes);
 app.use('/api/projects/:projectKey/collections/:collectionName/documents', documentRoutes);
