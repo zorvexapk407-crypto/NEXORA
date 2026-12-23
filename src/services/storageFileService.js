@@ -138,7 +138,9 @@ export async function storeUploadedFile(bucket, uploadedFile) {
           [bucket.id, objectKey]
         );
         saveDatabase();
-      } catch {}
+      } catch (rollbackError) {
+        console.error('NEXORA STORAGE FILE ROLLBACK ERROR:', rollbackError);
+      }
     }
 
     if (finalPath) {
