@@ -8,6 +8,17 @@ export function notFoundHandler(req, res, next) {
 export function errorHandler(err, req, res, next) {
   console.error('NEXORA API ERROR:', err);
 
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    err.status = 413;
+    err.message = 'File exceeds the allowed size limit.';
+  } else if (
+    typeof err.code === 'string' &&
+    err.code.startsWith('LIMIT_')
+  ) {
+    err.status = 400;
+    err.message = 'Invalid multipart upload request.';
+  }
+
   if (res.headersSent) {
     return next(err);
   }

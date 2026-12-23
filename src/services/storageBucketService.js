@@ -9,7 +9,7 @@ function findOwnedProject(userId, projectKey) {
   return result[0]?.values[0]?.[0] ?? null;
 }
 
-export function createStorageBucket(userId, projectKey, options) {
+export function createStorageBucket(userId, projectKey, options = {}) {
   const projectId = findOwnedProject(userId, projectKey);
 
   if (!projectId) return null;
@@ -19,7 +19,7 @@ export function createStorageBucket(userId, projectKey, options) {
     isPublic = false,
     maxFileSize = 10485760,
     allowedMimeTypes = []
-  } = options;
+  } = options ?? {};
 
   if (
     typeof name !== 'string' ||
@@ -37,7 +37,13 @@ export function createStorageBucket(userId, projectKey, options) {
     throw new Error('INVALID_STORAGE_BUCKET');
   }
 
+  let transactionStarted = false;
+  let recordInserted = false;
+
   try {
+    db.run('BEGIN TRANSACTION');
+    transactionStarted = true;
+
     db.run(
       `INSERT INTO storage_buckets
        (project_id, name, is_public, max_file_size, allowed_mime_types)
@@ -50,14 +56,36 @@ export function createStorageBucket(userId, projectKey, options) {
         JSON.stringify(allowedMimeTypes)
       ]
     );
+    recordInserted = true;
+
+    db.run('COMMIT');
+    transactionStarted = false;
 
     saveDatabase();
+    recordInserted = false;
 
     return getStorageBucket(userId, projectKey, name);
   } catch (error) {
+    if (transactionStarted) {
+      try {
+        db.run('ROLLBACK');
+      } catch {}
+    }
+
+    if (recordInserted) {
+      try {
+        db.run(
+          'DELETE FROM storage_buckets WHERE project_id = ? AND name = ?',
+          [projectId, name]
+        );
+        saveDatabase();
+      } catch {}
+    }
+
     if (error.message?.includes('UNIQUE constraint failed')) {
       throw new Error('STORAGE_BUCKET_ALREADY_EXISTS');
     }
+
     throw error;
   }
 }

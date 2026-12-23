@@ -19,7 +19,21 @@ db.run('PRAGMA foreign_keys = ON');
 
 export function saveDatabase() {
   const data = db.export();
-  fs.writeFileSync(dbPath, Buffer.from(data));
+  const tempPath = `${dbPath}.${process.pid}.tmp`;
+
+  try {
+    fs.writeFileSync(tempPath, Buffer.from(data), {
+      mode: 0o600
+    });
+
+    fs.renameSync(tempPath, dbPath);
+  } catch (error) {
+    try {
+      fs.unlinkSync(tempPath);
+    } catch {}
+
+    throw error;
+  }
 }
 
 console.log('NEXORA DATABASE: CONNECTED');
